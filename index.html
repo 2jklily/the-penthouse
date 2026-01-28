@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HERA PALACE | PRIVATE ACCESS</title>
+    <style>
+        :root {
+            --hera-gold: #c5a059;
+            --dark-space: #121212;
+            --surface: #1e1e1e;
+            --text-main: #e1e1e1;
+            --heart-red: #ff4b2b;
+        }
+        body { background: var(--dark-space); color: var(--text-main); font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; margin: 0; overflow-x: hidden; }
+        
+        /* Premium Header */
+        .app-header { background: rgba(30, 30, 30, 0.95); padding: 20px; border-bottom: 1px solid var(--hera-gold); position: sticky; top: 0; z-index: 1000; backdrop-filter: blur(10px); }
+        .logo { font-size: 20px; font-weight: 900; letter-spacing: 2px; color: var(--hera-gold); text-align: center; }
+
+        /* Funding Widget */
+        .funding-card { background: linear-gradient(145deg, #1e1e1e, #252525); margin: 15px; padding: 20px; border-radius: 15px; border: 1px solid #333; box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+        .funding-title { font-size: 14px; color: var(--hera-gold); margin-bottom: 10px; font-weight: bold; }
+        .progress-track { background: #333; height: 6px; border-radius: 10px; margin: 15px 0; overflow: hidden; }
+        .progress-fill { background: var(--hera-gold); width: 82%; height: 100%; box-shadow: 0 0 10px var(--hera-gold); transition: 2s ease-in-out; }
+        .funding-info { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.8; }
+
+        /* Feed System */
+        .feed-container { max-width: 600px; margin: auto; padding-bottom: 100px; }
+        .post { background: var(--surface); margin: 15px; padding: 20px; border-radius: 12px; transition: transform 0.3s; border: 1px solid #2a2a2a; }
+        .post:active { transform: scale(0.98); }
+        .post-author { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .author-info .name { font-weight: bold; font-size: 16px; color: #fff; }
+        .author-info .role { font-size: 10px; color: var(--hera-gold); display: block; }
+        .post-text { font-size: 15px; line-height: 1.6; color: #ccc; margin-bottom: 15px; }
+
+        /* Interaction Bar */
+        .interaction-bar { display: flex; border-top: 1px solid #333; padding-top: 12px; gap: 20px; }
+        .action-item { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 14px; transition: 0.2s; }
+        .heart-icon { font-size: 18px; color: #555; transition: 0.3s; }
+        .heart-icon.liked { color: var(--heart-red); }
+        
+        /* Navigation */
+        .nav-bar { position: fixed; bottom: 0; width: 100%; background: #1a1a1a; display: flex; justify-content: space-around; padding: 15px 0; border-top: 1px solid var(--hera-gold); }
+        .nav-icon { font-size: 20px; cursor: pointer; filter: grayscale(1); }
+        .nav-icon:hover { filter: grayscale(0); }
+
+        .restricted-overlay { color: #555; font-size: 10px; text-align: center; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="app-header">
+    <div class="logo">HERA PALACE PRIVATE</div>
+</div>
+
+<div class="feed-container">
+    <div class="funding-card">
+        <div class="funding-title">⚜️ حملة شراء صمت الإعلام (قضية تشونغ آه)</div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="funding-info">
+            <span>الهدف: ₩10,000,000</span>
+            <span>المجموع: ₩8,200,000</span>
+        </div>
+        <div class="restricted-overlay">التبرع متاح فقط للطوابق فوق الـ 50</div>
+    </div>
+
+    <div id="dynamicFeed"></div>
+</div>
+
+<div class="nav-bar">
+    <span onclick="location.reload()">🏠</span>
+    <span onclick="restricted()">➕</span>
+    <span onclick="restricted()">🔍</span>
+    <span onclick="restricted()">👤</span>
+</div>
+
+<script>
+    const hposts = [
+        {user: "جو دان تاي", role: "رئيس مجلس الإدارة", content: "من يتجرأ على ركن سيارته في مكاني المخصص؟ سأقوم بسحبها وتحطيمها أمام عيني صاحبها. اعتبروا هذا تحذيراً أخيراً.", likes: 142},
+        {user: "تشون سيو جين", role: "مديرة مدرسة تشونغ آه", content: "أوه يون هي.. رائحة الفقر تفوح منكِ حتى عبر الشاشة. توقفي عن محاولة تقليد طبقة لا تنتمين إليها.", likes: 89},
+        {user: "هونغ بونغ جين", role: "مربية أون بيول", content: "الآنسة أون بيول لا تحتاج لتدخلكم. راقبوا أطفالكم الذين يتعاطون السجائر خلف صالة الرياضة. أنا أرى كل شيء.", likes: 201},
+        {user: "أوه يون هي", role: "مستثمرة عقارات", content: "سيو جين، زوجكِ اتصل بي بالأمس باكياً. هل تريدين معرفة السبب أم نؤجل الفضيحة للحفلة القادمة؟", likes: 310},
+        {user: "كانغ ماري", role: "سيدة أعمال", content: "بناتي في 'جينيفا سبا' أخبروني بلقطات مثيرة للاهتمام عن المحامي لي. هل زوجتك تعرف عن الشقة السرية في غانغنام؟", likes: 56},
+        {user: "ها يون تشول", role: "جراح أعصاب", content: "الجميع هنا يحتاج لعملية جراحية لاستئصال القذارة من قلوبهم. سأبدأ بزوجتي قريباً.", likes: 44},
+        {user: "لوغان لي", role: "مستثمر دولي", content: "جو دان تاي، الأرض التي اشتريتها اليوم.. مبروك. لقد اشتريت وهمًا بـ 20 مليار وون.", likes: 1205},
+        {user: "مين سول آه", role: "مجهول", content: "أنا أشاهدكم من فوق. القاتل يرتدي خاتم الياقوت اليوم. لن تهربوا من العدالة.", likes: 999},
+        {user: "شيم سو ريون", role: "ملكة هيرابلاس", content: "الحقيقة ستظهر، وعندما تظهر.. لن يبقى حجر فوق حجر في هذا البرج الملعون.", likes: 450},
+        {user: "لي كيو جين", role: "عضو برلمان", content: "أحتاج لمصوتِين لمشروعي الجديد. من يدعمني سأضمن له عدم تفتيش ضرائبه لعامين. صفقة؟", likes: 32},
+        {user: "كو سانغ آه", role: "مذيعة سابقة", content: "حفل الليلة ممل جداً. الطعام بارد كبرود مشاعر جو دان تاي تجاه زوجته.", likes: 27},
+        {user: "أون بيول", role: "طالبة", content: "باي رو نا.. موتكِ هو الحل الوحيد ليرتاح بالي. توقفي عن التنفس في محيطي.", likes: 15},
+        {user: "باي رو نا", role: "فنانة صاعدة", content: "سأغني فوق حطامكم. موهبتي هي لعنتكم الأبدية.", likes: 188},
+        {user: "سوك كيونغ", role: "ابنة جو دان تاي", content: "أبي، أريد سيارة جديدة. القديمة صدمت بها قطة ولم تعد تعجبني.", likes: 93},
+        {user: "سوك هون", role: "طالب نخبوي", content: "رو نا، لا تستمعي إليهم. أنا هنا.", likes: 560},
+        {user: "المحقق جو", role: "رئيس الأمن", content: "تم رصد تسريب في خزان المياه بالطابق 100. رائحة كريهة جداً تنبعث من هناك.", likes: 41},
+        {user: "آيان ماكسويل", role: "محلل الواقعية الصادمة", content: "نهاية هيرابلاس قريبة. الديدان بدأت تأكل الأساسات الذهبية. استمتعوا بالرقصة الأخيرة.", likes: 777},
+        {user: "سكرتير دو", role: "مساعد خاص", content: "السيدة تشون تطلب من الجميع حذف منشورات الأمس فوراً وإلا سيتم قطع الإنترنت عن شققكم.", likes: 12},
+        {user: "لي مين هيوك", role: "طالب", content: "مدرستنا مقرفة. المال هو من يضع الدرجات، وأنا أحب المال.", likes: 66},
+        {user: "خادمة غامضة", role: "شاهد عيان", content: "رأيت السيد جو يخرج من شقة السيدة تشون في الفجر. هل هذه هي 'اجتماعات العمل'؟", likes: 1302},
+        {user: "مدير البنك", role: "تمويل", content: "تم تجميد حسابات المحامي لي بسبب شبهات اختلاس. نعتذر عن الإزعاج.", likes: 19},
+        {user: "بائع النبيذ", role: "خدمات", content: "طلب نبيذ بـ 50 ألف دولار للطابق 100. يبدو أن هناك احتفالاً بجريمة جديدة.", likes: 8},
+        {user: "حارس البوابة", role: "أمن", content: "سيارة سوداء بدون لوحات تراقب المبنى منذ يومين. هل أبلغ الشرطة أم السيد جو؟", likes: 55},
+        {user: "طبيب نفسي", role: "مستشار", content: "نصف سكان هذا البرج يعانون من انفصام الشخصية. العيادة ممتلئة الليلة.", likes: 21},
+        {user: "صوت من الماضي", role: "شبح", content: "تذكروا اسم 'سول آه' عندما تنامون. هي لا تنام.", likes: 666}
+    ];
+
+    const feed = document.getElementById('dynamicFeed');
+
+    hposts.forEach((p, index) => {
+        const postDiv = document.createElement('div');
+        postDiv.className = 'post';
+        postDiv.innerHTML = `
+            <div class="post-author">
+                <div class="author-info">
+                    <span class="name">${p.user}</span>
+                    <span class="role">${p.role}</span>
+                </div>
+                <div style="font-size:10px; color:#555;">منذ ${index + 1}د</div>
+            </div>
+            <div class="post-text">${p.content}</div>
+            <div class="interaction-bar">
+                <div class="action-item" onclick="toggleLike(this, ${p.likes})">
+                    <span class="heart-icon">♡</span>
+                    <span class="like-count">${p.likes}</span>
+                </div>
+                <div class="action-item" onclick="restricted()">
+                    <span>💬</span> <span>رد</span>
+                </div>
+            </div>
+        `;
+        feed.appendChild(postDiv);
+    });
+
+    function toggleLike(el, count) {
+        const icon = el.querySelector('.heart-icon');
+        const counter = el.querySelector('.like-count');
+        if (icon.innerHTML === '♡') {
+            icon.innerHTML = '♥';
+            icon.classList.add('liked');
+            counter.innerHTML = count + 1;
+        } else {
+            icon.innerHTML = '♡';
+            icon.classList.remove('liked');
+            counter.innerHTML = count;
+        }
+    }
+
+    function restricted() {
+        alert("🚫 وصول مرفوض: حسابك لا يملك رصيداً كافياً للتعليق في شبكة هيرابلاس الخاصة. الحد الأدنى للتعليق هو ملكية أصول بقيمة 10 مليار وون.");
+    }
+</script>
+</body>
+</html>
